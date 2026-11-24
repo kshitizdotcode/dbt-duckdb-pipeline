@@ -8,7 +8,7 @@ A public dbt + DuckDB pipeline over ~692k real job postings, rebuilt and republi
 - Publishes the docs site and the finished warehouse — open to anyone, no credentials
 - Runs itself on GitHub Actions: every push and every Monday
 
-> **v1 of this pipeline** — everything free and local-friendly: DuckDB as the warehouse, GitHub Actions as the scheduler. [v2](../project_2/) rebuilds it production-grade on Databricks.
+> **v1 of this pipeline** — everything free and local-friendly: DuckDB as the warehouse, GitHub Actions as the scheduler. [v2] rebuilds it production-grade on Databricks.
 
 ## ⚙️ The dbt Pipeline
 
@@ -27,8 +27,6 @@ And the dbt features doing the work:
 | Environments                                 | local `dev` vs CI `prod` targets ([`ci/profiles.yml`](ci/profiles.yml))             |
 
 `dbt build` compiles SQL, materializes models, and fails the run if any test fails — same command locally and in CI.
-
----
 
 ## 🚀 Production
 
@@ -49,19 +47,33 @@ On each run, Actions:
 
 The badge at the top of this README links to the latest runs.
 
----
+## 🦆 Query the published warehouse
+
+No clone required. [Install DuckDB](https://duckdb.org/docs/installation/) (`brew install duckdb`), then from a `duckdb` session:
+
+```sql
+INSTALL httpfs;
+LOAD httpfs;
+
+ATTACH 'https://github.com/kshitizdotcode/dbt-duckdb-pipeline/releases/download/warehouse/prod.duckdb' AS jobs;
+USE jobs;
+SHOW TABLES;
+
+SELECT * FROM top_locations;
+SELECT * FROM monthly_summary;
+```
 
 ## 📖 Docs
 
 Docs are generated with `dbt docs generate` and published to GitHub Pages:
+
+**→ [https://kshitizdotcode.github.io/dbt-duckdb-pipeline/](https://kshitizdotcode.github.io/dbt-duckdb-pipeline/)**
 
 The site shows:
 
 - The full **lineage graph** (sources → models → marts)
 - **Model and column descriptions** from the YAML
 - Which columns carry **tests**
-
----
 
 ## 💻 Run it yourself
 
@@ -77,8 +89,6 @@ Optional docs locally:
 uv run dbt docs generate
 uv run dbt docs serve
 ```
-
----
 
 ## 📁 Project layout
 
